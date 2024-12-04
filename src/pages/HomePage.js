@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { db } from '../firebase'; // Import Firestore database
-import { collection, addDoc, Timestamp } from 'firebase/firestore'; // Firestore functions
-import { getAuth } from 'firebase/auth'; // Firebase Authentication functions
+import { db } from '../firebase';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+import '../components/style/Homepage.css';
 
 // Using the backend URL stored in the environment variable
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -12,7 +13,7 @@ const HomePage = () => {
     const [loading, setLoading] = useState(false);
     const [results, setResults] = useState(null);
     const [imageError, setImageError] = useState(false);
-    const [error, setError] = useState(null); // To store general error messages
+    const [error, setError] = useState(null);
 
     const fetchResultsWithRetry = async (scanId, retryCount = 0) => {
         try {
@@ -92,7 +93,7 @@ const HomePage = () => {
             const response = await axios.post(fullurl);
             const scanId = response.data.uuid;
             setLoading(true);
-            setError(null); // Clear any previous error
+            setError(null);
             setTimeout(() => {
                 fetchResultsWithRetry(scanId);
             }, 15000);
@@ -102,7 +103,7 @@ const HomePage = () => {
     };
 
     return (
-        <div>
+        <div className="home-page">
             <h1>URL Scanner</h1>
             <input
                 type="text"
@@ -114,19 +115,21 @@ const HomePage = () => {
 
             {loading && <p>Loading... Please wait for the results.</p>}
 
-            {error && <p style={{ color: 'red' }}>{error}</p>} {/* Display error message */}
+            {error && <p style={{ color: 'red' }}>{error}</p>} { }
 
             {results && (
-                <div>
-                    <h2>Scan Results</h2>
-                    <p><strong>Malicious: </strong>{results.isMalicious ? 'Yes' : 'No'}</p>
-                    <p><strong>Score: </strong>{results.score}</p>
-                    <p><strong>Category: </strong>{results.categories.join(', ')}</p>
+                <div className="results">
+                    <div className="text">
+                        <h4>Scan Results</h4>
+                        <p><strong>Malicious: </strong>{results.isMalicious ? 'Yes' : 'No'}</p>
+                        <p><strong>Score: </strong>{results.score}</p>
+                        <p><strong>Category: </strong>{results.categories.join(', ')}</p>
+                    </div>
 
                     {!imageError ? (
                         results.image && (
                             <div>
-                                <h2>Screenshot</h2>
+                                <h4>Screenshot</h4>
                                 <img src={results.image} alt="Scan Screenshot" style={{ width: '100%', height: 'auto' }} />
                             </div>
                         )

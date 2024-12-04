@@ -22,7 +22,7 @@ app = FastAPI()
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # React app origin
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -42,7 +42,7 @@ async def get_question(question: str):
     client = OpenAI()
     try:
         completion = client.chat.completions.create(
-            model="gpt-4o-mini",  # Ensure this model is correct
+            model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": "You are a cybersecurity expert."},
                 {"role": "user", "content": question},
@@ -59,7 +59,7 @@ async def get_question(question: str):
 @app.post("/scan-url/")
 async def scan_url(url: str):
     urlscan_api = "https://urlscan.io/api/v1/scan/"
-    api_key = URLSCAN_API_KEY  # Replace with your actual API key
+    api_key = URLSCAN_API_KEY
 
     headers = {
         "API-Key": api_key,

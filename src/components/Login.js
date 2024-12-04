@@ -1,35 +1,35 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import '../components/style/Auth.css';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [name, setName] = useState(''); // Add name for registration
+    const [name, setName] = useState('');
     const [error, setError] = useState('');
-    const [isLogin, setIsLogin] = useState(true); // Toggle between login and register
-    const [isReset, setIsReset] = useState(false); // Toggle for password reset
-    const { login, signup, resetPassword } = useAuth(); // Access resetPassword method
+    const [isLogin, setIsLogin] = useState(true);
+    const [isReset, setIsReset] = useState(false);
+    const { login, signup, resetPassword } = useAuth();
     const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault();
         if (isReset) {
-            // Handle password reset
             try {
                 await resetPassword(email);
                 alert('Password reset email sent. Please check your inbox.');
-                setIsReset(false); // Return to login view
+                setIsReset(false);
             } catch (error) {
                 setError('Failed to reset password. Make sure the email is correct.');
             }
         } else {
             try {
                 if (isLogin) {
-                    await login(email, password); // Login user
+                    await login(email, password);
                     navigate('/dashboard');
                 } else {
-                    await signup(email, password, name); // Pass name during registration
+                    await signup(email, password, name);
                     navigate('/dashboard');
                 }
             } catch (error) {
@@ -39,80 +39,88 @@ export default function Login() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            {error && <div style={{ color: 'red' }}>{error}</div>}
+        <div className="auth-container">
+            <form onSubmit={handleSubmit} className="auth-form">
+                <h1>CheckSafe</h1>
+                {error && <div className="error-message">{error}</div>}
 
-            <div>
-                <label>Email</label>
-                <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-            </div>
+                <div className="input-container">
+                    <label>Email</label>
+                    <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </div>
 
-            {!isReset && (
-                <>
-                    {!isLogin && (
-                        <div>
-                            <label>Name</label>
+                {!isReset && (
+                    <>
+                        {!isLogin && (
+                            <div className="input-container">
+                                <label>Name</label>
+                                <input
+                                    type="text"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        )}
+                        <div className="input-container">
+                            <label>Password</label>
                             <input
-                                type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
                         </div>
-                    )}
-                    <div>
-                        <label>Password</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
+                    </>
+                )}
+
+                <button type="submit" className="submit-button">
+                    {isReset ? 'Reset Password' : isLogin ? 'Login' : 'Register'}
+                </button>
+
+                {!isReset && (
+                    <p className="reset-password">
+                        Forgot your password?{' '}
+                        <span onClick={() => setIsReset(true)} className="link-text">
+                            Reset here
+                        </span>
+                    </p>
+                )}
+
+                {!isReset && (
+                    <div className="switch-auth">
+                        {isLogin ? (
+                            <p>
+                                Don't have an account?{' '}
+                                <span onClick={() => setIsLogin(false)} className="link-text">
+                                    Register here
+                                </span>
+                            </p>
+                        ) : (
+                            <p>
+                                Already have an account?{' '}
+                                <span onClick={() => setIsLogin(true)} className="link-text">
+                                    Login here
+                                </span>
+                            </p>
+                        )}
                     </div>
-                </>
-            )}
+                )}
 
-            <button type="submit">{isReset ? 'Reset Password' : isLogin ? 'Login' : 'Register'}</button>
-
-            {!isReset && (
-                <p>
-                    Forgot your password?{' '}
-                    <span onClick={() => setIsReset(true)} style={{ cursor: 'pointer', color: 'blue' }}>
-                        Reset here
-                    </span>
-                </p>
-            )}
-
-            {!isReset && (
-                <div>
-                    {isLogin ? (
-                        <p>
-                            Don't have an account?{' '}
-                            <span onClick={() => setIsLogin(false)} style={{ cursor: 'pointer', color: 'blue' }}>
-                                Register here
-                            </span>
-                        </p>
-                    ) : (
-                        <p>
-                            Already have an account?{' '}
-                            <span onClick={() => setIsLogin(true)} style={{ cursor: 'pointer', color: 'blue' }}>
-                                Login here
-                            </span>
-                        </p>
-                    )}
-                </div>
-            )}
-
-            {isReset && (
-                <p>
-                    Remembered your password?{' '}
-                    <span onClick={() => setIsReset(false)} style={{ cursor: 'pointer', color: 'blue' }}>
-                        Go back to login
-                    </span>
-                </p>
-            )}
-        </form>
+                {isReset && (
+                    <p className="reset-link">
+                        Remembered your password?{' '}
+                        <span onClick={() => setIsReset(false)} className="link-text">
+                            Go back to login
+                        </span>
+                    </p>
+                )}
+            </form>
+        </div>
     );
 }

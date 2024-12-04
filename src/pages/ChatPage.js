@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import '../components/style/Chatpage.css';
 
 // Using the backend URL stored in the environment variable
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -7,8 +8,8 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const ChatPage = () => {
     const [query, setQuery] = useState('');
     const [response, setResponse] = useState('');
-    const [loading, setLoading] = useState(false); // Loading state for feedback
-    const [error, setError] = useState(''); // Error state for handling errors
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
     const handleChat = async () => {
         if (!query.trim()) {
@@ -17,12 +18,11 @@ const ChatPage = () => {
         }
 
         setLoading(true);
-        setError(''); // Reset error message
+        setError('');
 
         try {
-            // Make sure to log the request URL
             const requestUrl = `${BACKEND_URL}/ask-question?question=${encodeURIComponent(query)}`;
-            console.log("Request URL:", requestUrl); // Log to check if the URL is correct
+            console.log("Request URL:", requestUrl);
 
             const result = await axios.get(requestUrl);
             console.log("API Response:", result.data.content);
@@ -31,26 +31,26 @@ const ChatPage = () => {
             console.error('Error with API:', error);
             setError('There was an error processing your request. Please try again later.');
         } finally {
-            setLoading(false); // Reset loading state
+            setLoading(false);
         }
     };
 
     return (
-        <div>
+        <div className="chat-container">
             <h1>Cyber Safety Chat</h1>
             <textarea
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ask a question about cyber safety"
                 rows="4"
-                cols="50"
+                className="chat-input"
             />
-            <button onClick={handleChat} disabled={loading}>
+            <button onClick={handleChat} disabled={loading} className="send-button">
                 {loading ? 'Sending...' : 'Send'}
             </button>
 
-            {error && <p style={{ color: 'red' }}>{error}</p>} {/* Show error message */}
-            {response && <p>{response}</p>} {/* Display the response */}
+            {error && <p className="error-message">{error}</p>}
+            {response && <div className="response-container"><p>{response}</p></div>}
         </div>
     );
 };

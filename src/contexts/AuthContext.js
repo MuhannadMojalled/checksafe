@@ -24,7 +24,6 @@ export function AuthProvider({ children }) {
         return unsubscribe;
     }, []);
 
-    // Signup function (register a new user)
     const signup = (email, password, name) => {
         return createUserWithEmailAndPassword(auth, email, password)
             .then(userCredential => {
@@ -33,28 +32,25 @@ export function AuthProvider({ children }) {
             });
     };
 
-    // Login function (sign in existing user)
     const login = (email, password) => {
         return signInWithEmailAndPassword(auth, email, password);
     };
 
-    // Logout function
     const logout = () => {
         return signOut(auth);
     };
 
-    // Password reset function
     const resetPassword = (email) => {
         return sendPasswordResetEmail(auth, email);
     };
 
-    // Value for context
+
     const value = {
         user,
-        signup,  // Register
-        login,   // Login
-        logout,  // Logout
-        resetPassword  // Reset Password
+        signup,
+        login,
+        logout,
+        resetPassword
     };
 
     return (
